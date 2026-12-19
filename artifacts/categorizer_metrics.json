@@ -1,0 +1,88 @@
+{
+  "model_name": "Hybrid TF-IDF (Word+Char) + Tabular Soft-Vote Ensemble (LR + RF)",
+  "dataset_size": 3850,
+  "train_size": 3080,
+  "test_size": 770,
+  "accuracy": 0.9545,
+  "macro_f1": 0.9548,
+  "weighted_f1": 0.9548,
+  "per_class": [
+    {
+      "category": "Debt & EMI",
+      "precision": 1.0,
+      "recall": 0.9143,
+      "f1": 0.9552,
+      "support": 70
+    },
+    {
+      "category": "Dining & Food",
+      "precision": 0.9315,
+      "recall": 0.9714,
+      "f1": 0.951,
+      "support": 70
+    },
+    {
+      "category": "Groceries",
+      "precision": 1.0,
+      "recall": 0.9286,
+      "f1": 0.963,
+      "support": 70
+    },
+    {
+      "category": "Healthcare & Insurance",
+      "precision": 0.9444,
+      "recall": 0.9714,
+      "f1": 0.9577,
+      "support": 70
+    },
+    {
+      "category": "Housing & Rent",
+      "precision": 0.9706,
+      "recall": 0.9429,
+      "f1": 0.9565,
+      "support": 70
+    },
+    {
+      "category": "Investments & Savings",
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333,
+      "support": 70
+    },
+    {
+      "category": "Salary & Income",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 70
+    },
+    {
+      "category": "Shopping & Lifestyle",
+      "precision": 0.9706,
+      "recall": 0.9429,
+      "f1": 0.9565,
+      "support": 70
+    },
+    {
+      "category": "Subscriptions",
+      "precision": 0.8831,
+      "recall": 0.9714,
+      "f1": 0.9252,
+      "support": 70
+    },
+    {
+      "category": "Transport & Fuel",
+      "precision": 1.0,
+      "recall": 0.8857,
+      "f1": 0.9394,
+      "support": 70
+    },
+    {
+      "category": "Utilities & Bills",
+      "precision": 0.9577,
+      "recall": 0.9714,
+      "f1": 0.9645,
+      "support": 70
+    }
+  ]
+}
