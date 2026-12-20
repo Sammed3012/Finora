@@ -355,7 +355,8 @@ def ensure_all_datasets(base_dir: Path) -> Dict[str, Path]:
     """Ensures benchmark training CSV and all 4 persona CSVs exist on disk."""
     data_dir = base_dir / "data"
     personas_dir = data_dir / "personas"
-    personas_dir.mkdir(parents=True, exist_ok=True)
+    if not personas_dir.exists():
+        personas_dir.mkdir(parents=True, exist_ok=True)
 
     paths: Dict[str, Path] = {}
     bench_path = data_dir / "training_benchmark.csv"

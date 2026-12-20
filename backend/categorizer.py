@@ -11,8 +11,10 @@ Produces calibrated probabilities + top contributing keywords per prediction.
 from __future__ import annotations
 
 import json
+import os
 import pickle
 import re
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -68,7 +70,12 @@ class TransactionCategorizer:
         self.scaler = StandardScaler()
         self.svd = TruncatedSVD(n_components=48, random_state=42)
         self.lr = LogisticRegression(C=3.5, max_iter=1000, random_state=42)
-        self.rf = RandomForestClassifier(n_estimators=120, max_depth=18, random_state=42, n_jobs=-1)
+        self.rf = RandomForestClassifier(
+            n_estimators=120,
+            max_depth=18,
+            random_state=42,
+            n_jobs=1 if os.environ.get("VERCEL") else -1,
+        )
         self.classes_: List[str] = []
         self.metrics: Dict[str, Any] = {}
         self.is_trained = False
@@ -144,11 +151,19 @@ class TransactionCategorizer:
             "per_class": per_class,
         }
 
-        artifacts_dir.mkdir(parents=True, exist_ok=True)
-        with open(artifacts_dir / "categorizer.pkl", "wb") as f:
-            pickle.dump(self, f)
-        with open(artifacts_dir / "categorizer_metrics.json", "w", encoding="utf-8") as f:
-            json.dump(self.metrics, f, indent=2)
+        try:
+            artifacts_dir.mkdir(parents=True, exist_ok=True)
+            with open(artifacts_dir / "categorizer.pkl", "wb") as f:
+                pickle.dump(self, f)
+            with open(artifacts_dir / "categorizer_metrics.json", "w", encoding="utf-8") as f:
+                json.dump(self.metrics, f, indent=2)
+        except OSError:
+            tmp_dir = Path(tempfile.gettempdir()) / "finora_artifacts"
+            tmp_dir.mkdir(parents=True, exist_ok=True)
+            with open(tmp_dir / "categorizer.pkl", "wb") as f:
+                pickle.dump(self, f)
+            with open(tmp_dir / "categorizer_metrics.json", "w", encoding="utf-8") as f:
+                json.dump(self.metrics, f, indent=2)
 
         return self.metrics
 
@@ -205,12 +220,13 @@ class TransactionCategorizer:
 
 
 def load_or_train_categorizer(benchmark_csv: Path, artifacts_dir: Path) -> TransactionCategorizer:
-    pkl_path = artifacts_dir / "categorizer.pkl"
-    if pkl_path.exists():
-        with open(pkl_path, "rb") as f:
-            model: TransactionCategorizer = pickle.load(f)
-            if getattr(model, "is_trained", False):
-                return model
+    tmp_pkl = Path(tempfile.gettempdir()) / "finora_artifacts" / "categorizer.pkl"
+    for pkl_path in (artifacts_dir / "categorizer.pkl", tmp_pkl):
+        if pkl_path.exists():
+            with open(pkl_path, "rb") as f:
+                model: TransactionCategorizer = pickle.load(f)
+                if getattr(model, "is_trained", False):
+                    return model
     model = TransactionCategorizer()
     model.train(benchmark_csv, artifacts_dir)
     return model
